@@ -492,7 +492,7 @@ def cobb_douglas(K, L):
 Now when we have Jupyter evaluate `cobb_douglas?`, our message is
 displayed (or use the Contextual Help window with Jupyterlab and `Ctrl-I` or `Cmd-I`).
 
-```{code-cell} python
+```{code-cell} ipython3
 cobb_douglas?
 ```
 
@@ -706,10 +706,10 @@ that can be interchanged.
 That is, the following are identical.
 
 $$
-\begin{eqnarray}
+\begin{aligned}
     f(K, L) &= z\, K^{\alpha} L^{1-\alpha}\\
     f(K_2, L_2) &= z\, K_2^{\alpha} L_2^{1-\alpha}
-\end{eqnarray}
+\end{aligned}
 $$
 
 The same concept applies to Python functions, where the arguments are just
@@ -842,7 +842,7 @@ copy/paste and add a docstring in the correct line.
 # re-define the `returns_to_scale` function here
 ```
 
-```{code-cell} python
+```{code-cell} ipython3
 :tags: ["remove-output"]
 # test it here
 

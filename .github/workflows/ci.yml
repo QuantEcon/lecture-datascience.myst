@@ -15,6 +15,20 @@ jobs:
           python-version: 3.12
           environment-file: environment.yml
           activate-environment: lecture-datascience
+      - name: Install latex dependencies
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get install -y     \
+            texlive-latex-recommended \
+            texlive-latex-extra       \
+            texlive-fonts-recommended \
+            texlive-fonts-extra       \
+            texlive-xetex             \
+            latexmk                   \
+            xindy                     \
+            dvipng                    \
+            cm-super                  \
+            imagemagick
       - name: Display Conda Environment Versions
         shell: bash -l {0}
         run: conda list
@@ -28,16 +42,22 @@ jobs:
       #     branch: main
       #     name: build-cache
       #     path: _build
-      - name: Build HTML
+      # Build Assets (PDF via LaTeX and Download Notebooks)
+      - name: Build PDF from LaTeX
         shell: bash -l {0}
         run: |
-          jb build lectures --path-output ./ -W --keep-going
-      - name: Upload Execution Reports
+          jb build lectures --builder pdflatex --path-output ./ -n -W --keep-going
+      - name: Upload Execution Reports (LaTeX)
         uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: execution-reports
-          path: _build/html/reports
+          name: execution-reports-latex
+          path: _build/latex/reports
+      - name: Copy LaTeX PDF for Preview
+        shell: bash -l {0}
+        run: |
+          mkdir -p _build/html/_pdf
+          cp -u _build/latex/*.pdf _build/html/_pdf
       - name: Build Download Notebooks (sphinx-tojupyter)
         shell: bash -l {0}
         run: |
@@ -49,6 +69,19 @@ jobs:
         run: |
           mkdir -p _build/html/assets/data
           cp -a lectures/_data/. _build/html/assets/data/
+      # Clear .doctrees after the LaTeX build so HTML renders interactive/widget
+      # outputs cleanly while reusing executed notebook outputs from .jupyter_cache.
+      - name: Build HTML
+        shell: bash -l {0}
+        run: |
+          rm -rf _build/.doctrees
+          jb build lectures --path-output ./ -W --keep-going
+      - name: Upload Execution Reports
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: execution-reports
+          path: _build/html/reports
       - name: Preview Deploy to Netlify
         uses: nwtgck/actions-netlify@v3.0
         with:
